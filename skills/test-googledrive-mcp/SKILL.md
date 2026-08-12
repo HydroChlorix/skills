@@ -9,7 +9,7 @@ Execute comprehensive automated verification and health testing on `@hydrochlori
 Workflow:
 
 0. Data Source and Version Selection (Required Before Testing):
-   - Ask exactly: `โปรดเลือก Data Source ที่ต้องการสำหรับการทดสอบ: [NPM / Github]`.
+   - Ask exactly: `Please select the Data Source for testing: [NPM / Github]`.
    - Wait for `NPM` or `Github`. Continue only after receiving a valid selection.
    - For **NPM**:
      * Run `npm view @hydrochlorix/googledrive-mcp-server versions --json`.
