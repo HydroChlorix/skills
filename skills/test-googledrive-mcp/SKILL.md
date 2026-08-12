@@ -6,6 +6,21 @@ description: Execute unified verification and testing for Core MCP Drive APIs, A
 Goal:
 Execute comprehensive automated verification and health testing on `@hydrochlorix/googledrive-mcp-server`. Supports targeting Core Drive APIs, Audit & Governance Dashboard, Operation Logger & Crash Reporter, or the Full Verification Suite (`npm run test:all`).
 
+## Source Repository
+
+Canonical repository:
+https://github.com/HydroChlorix/googledrive-mcp-server
+
+Default branch: `main`
+
+When the user asks to update this skill:
+
+1. Load the relevant source files from the canonical repository.
+2. Check the requested branch, tag, or release; use `main` when none is specified.
+3. Compare the repository's current commands, test scopes, and configuration with this skill.
+4. Update this skill while preserving its version-selection and verification requirements.
+5. Report the source ref and the changes applied.
+
 Workflow:
 
 0. Data Source and Version Selection (Required Before Testing):
