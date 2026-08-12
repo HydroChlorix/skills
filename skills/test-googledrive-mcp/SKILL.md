@@ -1,12 +1,66 @@
 ---
 name: test-googledrive-mcp
-description: Execute unified verification & testing (Core MCP Drive APIs, Audit Dashboard UI, Operation Logger, REST/SSE APIs, CLI Token Generator, or Full Suite) on local repository or published NPM versions of @hydrochlorix/googledrive-mcp-server.
+description: Execute unified verification and testing for Core MCP Drive APIs, Audit Dashboard UI, Operation Logger, REST/SSE APIs, CLI Token Generator, or the Full Suite on a selected NPM package version or GitHub release/tag of @hydrochlorix/googledrive-mcp-server.
 ---
 
 Goal:
 Execute comprehensive automated verification and health testing on `@hydrochlorix/googledrive-mcp-server`. Supports targeting Core Drive APIs, Audit & Governance Dashboard, Operation Logger & Crash Reporter, or the Full Verification Suite (`npm run test:all`).
 
 Workflow:
+
+0. Data Source and Version Selection (Required Before Testing):
+   - Ask exactly: `โปรดเลือก Data Source ที่ต้องการสำหรับการทดสอบ: [NPM / Github]`.
+   - Wait for `NPM` or `Github`. Continue only after receiving a valid selection.
+   - For **NPM**:
+     * Run `npm view @hydrochlorix/googledrive-mcp-server versions --json`.
+     * Show the returned versions and wait for the user to select one or enter a version explicitly.
+     * Verify the exact selection with `npm view @hydrochlorix/googledrive-mcp-server@<version> version`.
+     * Install the exact version with `npm install @hydrochlorix/googledrive-mcp-server@<version>`.
+     * Use only the installed package. Skip steps 1 and 2, then continue at step 3.
+   - For **Github**:
+     * Verify GitHub CLI authentication with `gh auth status`.
+     * Run `gh release list --repo HydroChlorix/googledrive-mcp-server --limit 100` and `gh api repos/HydroChlorix/googledrive-mcp-server/tags --paginate --jq '.[].name'`.
+     * Show the combined release/tag names and wait for the user to select one or enter a version explicitly. Preserve any `v` prefix.
+     * Verify a release with `gh release view <version> --repo HydroChlorix/googledrive-mcp-server`; for a tag-only version, verify with `gh api repos/HydroChlorix/googledrive-mcp-server/git/ref/tags/<version>`.
+     * Clone into a dedicated temporary workspace with `gh repo clone HydroChlorix/googledrive-mcp-server <temporary-workdir>` and run `git -C <temporary-workdir> checkout <version>`.
+     * Run `npm install` and `npm run build` in the checked-out workspace before starting the server.
+     * Ask the user to select the test scope (`all`, `core`, `dashboard`, or `logger`), then continue at step 1.
+   - If any CLI lookup, authentication, version verification, clone, checkout, install, or build fails, report the failure and wait for a corrected selection or environment. Do not start testing.
+
+   MCP server configuration (required before step 3):
+   - Ask the user for `GOOGLE_DRIVE_SHARED_DRIVE_ID`. Accept `GOOGLE_DRIVE_ROOT_FOLDER_ID` as optional; omit that key when no root folder is requested.
+   - For NPM, prepare:
+     ```json
+     {
+       "mcpServers": {
+         "googledrive": {
+           "command": "npx",
+           "args": ["-y", "@hydrochlorix/googledrive-mcp-server@<verified-version>"],
+           "env": {
+             "GOOGLE_DRIVE_SHARED_DRIVE_ID": "<YOUR_SHARED_DRIVE_ID>",
+             "GOOGLE_DRIVE_ROOT_FOLDER_ID": "<OPTIONAL_ROOT_FOLDER_ID>"
+           }
+         }
+       }
+     }
+     ```
+   - For GitHub, prepare:
+     ```json
+     {
+       "mcpServers": {
+         "googledrive": {
+           "command": "node",
+           "args": ["dist/server.mjs"],
+           "cwd": "<CHECKED_OUT_WORKSPACE>",
+           "env": {
+             "GOOGLE_DRIVE_SHARED_DRIVE_ID": "<YOUR_SHARED_DRIVE_ID>",
+             "GOOGLE_DRIVE_ROOT_FOLDER_ID": "<OPTIONAL_ROOT_FOLDER_ID>"
+           }
+         }
+       }
+     }
+     ```
+   - Confirm the selected source/version, required shared-drive ID, optional root-folder ID, launch command, and workspace. Start E2E only after the MCP server starts successfully with this configuration.
 
 1. Target Scope Selection:
    - Determine target scope from prompt parameters (`all` [default], `core`, `dashboard`, or `logger`):
@@ -53,4 +107,4 @@ Workflow:
 | CLI Token Generator | `--gen-token` | PASS / FAIL | 64-char hex token generated |
 | Direct Tool E2E Flow | `drive_*` tools | PASS / FAIL | End-to-end folder/file lifecycle |
 
-- **Release Readiness Verdict**: Clearly state **Ready for Release: READY / NOT READY** with details.
+   - State **Ready for Release: READY** only when every applicable check passes; otherwise state **Ready for Release: NOT READY** and identify each failed or skipped check.
