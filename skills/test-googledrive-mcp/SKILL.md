@@ -6,39 +6,53 @@ description: Execute unified verification and testing for Core MCP Drive APIs, A
 Goal:
 Execute comprehensive automated verification and health testing on `@hydrochlorix/googledrive-mcp-server`. Supports targeting Core Drive APIs, Audit & Governance Dashboard, Operation Logger & Crash Reporter, or the Full Verification Suite (`npm run test:all`).
 
-## Source Repository
+## Repositories
 
-Canonical repository:
+Skill repository (the repository that contains this skill):
+https://github.com/HydroChlorix/skills
+
+Skill path:
+`skills/test-googledrive-mcp/SKILL.md`
+
+Skill version:
+Use the `main` branch by default. A branch, tag, or commit specified for the skill repository selects which version of this `SKILL.md` to load or update.
+
+Tested project repository (the project that this skill tests):
 https://github.com/HydroChlorix/googledrive-mcp-server
 
-Default branch: `main`
+Tested project version:
+The selected NPM version or GitHub release/tag determines which version of `googledrive-mcp-server` to install, build, and test. This is separate from the skill version.
 
-When the user asks to update this skill:
+When the user asks to update this skill, update only the skill repository version:
 
-1. Load the relevant source files from the canonical repository.
-2. Check the requested branch, tag, or release; use `main` when none is specified.
-3. Compare the repository's current commands, test scopes, and configuration with this skill.
+1. Load `skills/test-googledrive-mcp/SKILL.md` from the skill repository. Use the requested skill branch, tag, or commit; use `main` when none is specified.
+2. Check the tested project repository for current commands, test scopes, and configuration.
+3. Compare the tested project's current behavior with this skill.
 4. Update this skill while preserving its version-selection and verification requirements.
-5. Report the source ref and the changes applied.
+5. Report both source refs and the changes applied.
 
 Workflow:
 
 0. Data Source and Version Selection (Required Before Testing):
-   - Ask exactly: `Please select the Data Source for testing: [NPM / Github]`.
+   - Ask exactly: `Please select the Data Source for testing: [NPM / GitHub]`.
    - Wait for `NPM` or `Github`. Continue only after receiving a valid selection.
    - For **NPM**:
      * Run `npm view @hydrochlorix/googledrive-mcp-server versions --json`.
-     * Show the returned versions and wait for the user to select one or enter a version explicitly.
+     * Show the available published versions and wait for the user to select one or enter a version explicitly. Do not silently choose `latest`.
      * Verify the exact selection with `npm view @hydrochlorix/googledrive-mcp-server@<version> version`.
      * Install the exact version with `npm install @hydrochlorix/googledrive-mcp-server@<version>`.
+     * Record the selected package version in the final summary.
      * Use only the installed package. Skip steps 1 and 2, then continue at step 3.
-   - For **Github**:
+   - For **GitHub**:
      * Verify GitHub CLI authentication with `gh auth status`.
-     * Run `gh release list --repo HydroChlorix/googledrive-mcp-server --limit 100` and `gh api repos/HydroChlorix/googledrive-mcp-server/tags --paginate --jq '.[].name'`.
-     * Show the combined release/tag names and wait for the user to select one or enter a version explicitly. Preserve any `v` prefix.
-     * Verify a release with `gh release view <version> --repo HydroChlorix/googledrive-mcp-server`; for a tag-only version, verify with `gh api repos/HydroChlorix/googledrive-mcp-server/git/ref/tags/<version>`.
+     * Use tags as the authoritative list of checkoutable versions: `gh api repos/HydroChlorix/googledrive-mcp-server/tags --paginate --jq '.[].name'`.
+     * Use `gh release list --repo HydroChlorix/googledrive-mcp-server --limit 100` as supplemental metadata to identify official releases and prereleases. Do not treat release names as a separate version list.
+     * Prefer SemVer tags such as `v1.2.0` or `v1.2.0-beta.1`; clearly label or exclude non-version tags such as `dev`, `staging`, or `latest`.
+     * Show the available tags and wait for the user to select one or enter a tag explicitly. Preserve any `v` prefix.
+     * Verify the exact selected tag with `gh api repos/HydroChlorix/googledrive-mcp-server/git/ref/tags/<version>`.
      * Clone into a dedicated temporary workspace with `gh repo clone HydroChlorix/googledrive-mcp-server <temporary-workdir>` and run `git -C <temporary-workdir> checkout <version>`.
      * Run `npm install` and `npm run build` in the checked-out workspace before starting the server.
+     * Record the selected tag and resolved commit SHA in the final summary.
      * Ask the user to select the test scope (`all`, `core`, `dashboard`, or `logger`), then continue at step 1.
    - If any CLI lookup, authentication, version verification, clone, checkout, install, or build fails, report the failure and wait for a corrected selection or environment. Do not start testing.
 
@@ -76,6 +90,7 @@ Workflow:
      }
      ```
    - Confirm the selected source/version, required shared-drive ID, optional root-folder ID, launch command, and workspace. Start E2E only after the MCP server starts successfully with this configuration.
+   - If the selected source is GitHub, also confirm the resolved commit SHA before starting E2E testing.
 
 1. Target Scope Selection:
    - Determine target scope from prompt parameters (`all` [default], `core`, `dashboard`, or `logger`):
@@ -110,6 +125,7 @@ Workflow:
    - Real-Time SSE Stream: HTTP 200 OK for `GET /api/audit/stream?token=<TOKEN>`.
 
 6. Final Summary Matrix & Readiness Verdict:
+   - Before the matrix, report the selected source, exact package version or tag, and (for GitHub) resolved commit SHA.
    - Output test results matrix:
 
 | Sub-System / Component | Test Suite / Target Route | Status | Details |
