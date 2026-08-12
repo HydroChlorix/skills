@@ -38,7 +38,7 @@ Workflow:
    - Wait for `NPM` or `Github`. Continue only after receiving a valid selection.
    - For **NPM**:
      * Run `npm view @hydrochlorix/googledrive-mcp-server versions --json`.
-     * Show the available published versions and wait for the user to select one or enter a version explicitly. Do not silently choose `latest`.
+     * Sort all returned versions in descending SemVer order (newest first). Show the sorted list and let the user select a version from it. Do not require the user to type a version that is already listed, and do not silently choose `latest`.
      * Verify the exact selection with `npm view @hydrochlorix/googledrive-mcp-server@<version> version`.
      * Install the exact version with `npm install @hydrochlorix/googledrive-mcp-server@<version>`.
      * Record the selected package version in the final summary.
@@ -48,7 +48,7 @@ Workflow:
      * Use tags as the authoritative list of checkoutable versions: `gh api repos/HydroChlorix/googledrive-mcp-server/tags --paginate --jq '.[].name'`.
      * Use `gh release list --repo HydroChlorix/googledrive-mcp-server --limit 100` as supplemental metadata to identify official releases and prereleases. Do not treat release names as a separate version list.
      * Prefer SemVer tags such as `v1.2.0` or `v1.2.0-beta.1`; clearly label or exclude non-version tags such as `dev`, `staging`, or `latest`.
-     * Show the available tags and wait for the user to select one or enter a tag explicitly. Preserve any `v` prefix.
+     * Sort the SemVer tags in descending order (newest first), matching the NPM version list. Show the sorted list and wait for the user to select one or enter a tag explicitly. Preserve any `v` prefix.
      * Verify the exact selected tag with `gh api repos/HydroChlorix/googledrive-mcp-server/git/ref/tags/<version>`.
      * Clone into a dedicated temporary workspace with `gh repo clone HydroChlorix/googledrive-mcp-server <temporary-workdir>` and run `git -C <temporary-workdir> checkout <version>`.
      * Run `npm install` and `npm run build` in the checked-out workspace before starting the server.
